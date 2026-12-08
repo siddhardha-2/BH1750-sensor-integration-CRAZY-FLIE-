@@ -1,0 +1,13 @@
+{
+  "model": "omega[k+1] = a*omega[k] + b*u[k]",
+  "a": 0.9394130628134758,
+  "b": 0.060586937186524095,
+  "healthy_fit_rmse_rad_s": 4.779239967122011e-16,
+  "training_data": "synthetic healthy multisine",
+  "wheel_order": [
+    "front_left",
+    "front_right",
+    "rear_left",
+    "rear_right"
+  ]
+}

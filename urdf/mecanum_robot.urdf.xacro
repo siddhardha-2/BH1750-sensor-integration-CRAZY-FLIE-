@@ -1,0 +1,81 @@
+<?xml version="1.0"?>
+<robot name="mecanum_robot" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:property name="robot_pi" value="3.141592653589793"/>
+  <xacro:property name="wheel_radius" value="0.04"/>
+  <xacro:property name="half_length" value="0.09"/>
+  <xacro:property name="half_width" value="0.09"/>
+
+  <material name="chassis_blue"><color rgba="0.12 0.28 0.48 1"/></material>
+  <material name="wheel_dark"><color rgba="0.08 0.08 0.08 1"/></material>
+
+  <link name="base_link">
+    <inertial>
+      <origin xyz="0 0 0"/>
+      <mass value="8.0"/>
+      <inertia ixx="0.035" ixy="0" ixz="0" iyy="0.055" iyz="0" izz="0.075"/>
+    </inertial>
+    <visual>
+      <origin xyz="0 0 0"/>
+      <geometry><box size="0.24 0.24 0.06"/></geometry>
+      <material name="chassis_blue"/>
+    </visual>
+    <collision>
+      <origin xyz="0 0 0"/>
+      <geometry><box size="0.24 0.24 0.06"/></geometry>
+    </collision>
+  </link>
+
+  <xacro:macro name="mecanum_wheel" params="name x y">
+    <link name="${name}_wheel">
+      <inertial>
+        <mass value="0.35"/>
+        <inertia ixx="0.00012" ixy="0" ixz="0" iyy="0.00023" iyz="0" izz="0.00012"/>
+      </inertial>
+      <visual>
+        <origin xyz="0 0 0" rpy="${robot_pi / 2} 0 0"/>
+        <geometry><cylinder radius="${wheel_radius}" length="0.028"/></geometry>
+        <material name="wheel_dark"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="${robot_pi / 2} 0 0"/>
+        <geometry><cylinder radius="${wheel_radius}" length="0.028"/></geometry>
+      </collision>
+    </link>
+    <joint name="${name}_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${name}_wheel"/>
+      <origin xyz="${x} ${y} -0.06" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <dynamics damping="0.02" friction="0.0"/>
+    </joint>
+    <gazebo reference="${name}_wheel">
+      <mu1>1.0</mu1>
+      <mu2>0.03</mu2>
+      <kp>100000</kp>
+      <kd>1</kd>
+      <material>Gazebo/DarkGrey</material>
+    </gazebo>
+    <gazebo>
+      <plugin filename="gz-sim-joint-controller-system" name="gz::sim::systems::JointController">
+        <joint_name>${name}_joint</joint_name>
+        <topic>/model/mecanum_robot/joint/${name}_joint/cmd_vel</topic>
+        <p_gain>0.8</p_gain>
+        <i_gain>0.02</i_gain>
+        <d_gain>0.005</d_gain>
+        <cmd_min>-20</cmd_min>
+        <cmd_max>20</cmd_max>
+      </plugin>
+    </gazebo>
+  </xacro:macro>
+
+  <xacro:mecanum_wheel name="front_left" x="${half_length}" y="${half_width}"/>
+  <xacro:mecanum_wheel name="front_right" x="${half_length}" y="${-half_width}"/>
+  <xacro:mecanum_wheel name="rear_left" x="${-half_length}" y="${half_width}"/>
+  <xacro:mecanum_wheel name="rear_right" x="${-half_length}" y="${-half_width}"/>
+
+  <gazebo>
+    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+      <topic>/world/default/model/mecanum_robot/joint_state</topic>
+    </plugin>
+  </gazebo>
+</robot>

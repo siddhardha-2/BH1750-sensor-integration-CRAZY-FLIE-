@@ -1,0 +1,26 @@
+# Simulation defaults. Replace assumed physical values with measurements
+# when adapting the model to a specific robot.
+geometry:
+  wheel_radius_m: 0.04
+  half_length_m: 0.09
+  half_width_m: 0.09
+trajectory:
+  radius_m: 1.0
+  angular_frequency_rad_s: 0.1
+  duration_s: 300.0
+  sample_period_s: 0.005
+actuator:
+  time_constant_s: 0.08       # assumption; identified from synthetic data
+  max_wheel_speed_rad_s: 20.0 # assumption
+  measurement_noise_std_rad_s: 0.003 # assumption
+faults:
+  # [time_s, wheel_index (front-left, front-right, rear-left, rear-right), efficiency]
+  schedule: [[20, 0, 0.60], [40, 1, 0.80], [60, 2, 0.40], [80, 3, 0.00]]
+controller:
+  position_gain: 1.8          # assumption
+  heading_gain: 2.0           # assumption
+  max_linear_speed_m_s: 0.25  # assumption
+  max_angular_speed_rad_s: 1.0 # assumption
+observer:
+  effectiveness_filter_gain: 0.12 # assumption
+  minimum_identifiable_command_rad_s: 0.15
