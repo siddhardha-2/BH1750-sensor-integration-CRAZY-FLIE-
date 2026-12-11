@@ -13,7 +13,7 @@ Jazzy / Gazebo Harmonic robot model.
 
 ## Requirements
 
-- ROS 2 Jazzy
+- ROS 2 Jazzy and
 - Gazebo Harmonic (Gazebo Sim 8)
 - Python 3 with NumPy and Matplotlib for experiment/plots
 - `ros_gz`, `xacro`, `robot_state_publisher`, `colcon`
